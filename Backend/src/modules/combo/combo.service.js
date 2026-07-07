@@ -1,6 +1,7 @@
 import Combo from './combo.model.js';
 import ComboProduct from './comboProduct.model.js';
 import Product from '../product/product.model.js';
+import Category from '../category/category.model.js';
 import { sequelize } from '../../config/db.js';
 import { AppError } from '../../shared/middlewares/error.middleware.js';
 
@@ -22,9 +23,14 @@ class ComboService {
       // Create Combo
       const combo = await Combo.create({
         comboName: data.comboName,
-        comboPrice: data.comboPrice,
-        offerStartDate: data.offerStartDate,
-        offerEndDate: data.offerEndDate,
+        description: data.description,
+        categoryId: data.categoryId,
+        price: data.price,
+        originalPrice: data.originalPrice,
+        discount: data.discount,
+        image: data.image,
+        availableQuantity: data.availableQuantity,
+        preparationTime: data.preparationTime,
         status: data.status,
         createdBy: userId,
         updatedBy: userId
@@ -56,6 +62,11 @@ class ComboService {
           as: 'products',
           through: { attributes: [] }, // don't include junction table fields
           attributes: ['id', 'productName', 'sellingPrice', 'image']
+        },
+        {
+          model: Category,
+          as: 'category',
+          attributes: ['id', 'categoryName']
         }
       ],
       order: [['createdAt', 'DESC']]
@@ -70,6 +81,11 @@ class ComboService {
           as: 'products',
           through: { attributes: [] },
           attributes: ['id', 'productName', 'sellingPrice', 'image']
+        },
+        {
+          model: Category,
+          as: 'category',
+          attributes: ['id', 'categoryName']
         }
       ]
     });

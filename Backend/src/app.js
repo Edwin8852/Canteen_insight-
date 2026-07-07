@@ -8,7 +8,9 @@ const app = express();
 
 // Middlewares
 app.use(cors());
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -44,6 +46,13 @@ import reportRoutes from './modules/report/report.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import notificationRoutes from './modules/notification/notification.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
+import settingsRoutes from './modules/settings/settings.routes.js';
+import uploadRoutes from './modules/upload/upload.routes.js';
+
+import chefRoutes from './modules/chef/chef.routes.js';
+import customerRoutes from './modules/customer/customer.routes.js';
+import cartRoutes from './modules/cart/cart.routes.js';
+import kitchenRoutes from './modules/kitchen/kitchen.routes.js';
 
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -59,6 +68,12 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/chef', chefRoutes);
+app.use('/api/customer', customerRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/kitchen', kitchenRoutes);
 
 // Error Handling Middlewares
 app.use(notFoundHandler);

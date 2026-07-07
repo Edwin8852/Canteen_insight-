@@ -8,7 +8,7 @@ import { Eye, EyeOff, UtensilsCrossed, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  identifier: z.string().min(1, 'Email or Mobile Number is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
@@ -24,22 +24,47 @@ const Login = () => {
 
   // Redirect if already logged in
   if (isAuthenticated && user) {
-    return <Navigate to={user.role?.toLowerCase() === 'admin' ? '/admin/dashboard' : '/staff/dashboard'} replace />;
+    if (user.role?.toLowerCase() === 'customer' && user.isFirstLogin) {
+      return <Navigate to="/customer/change-password" replace />;
+    }
+    
+    if (user.role?.toLowerCase() === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    } else if (user.role?.toLowerCase() === 'chef') {
+      return <Navigate to="/chef/dashboard" replace />;
+    } else if (user.role?.toLowerCase() === 'customer') {
+      return <Navigate to="/customer/dashboard" replace />;
+    } else {
+      return <Navigate to="/staff/dashboard" replace />;
+    }
   }
 
   const onSubmit = async (data) => {
     try {
+      console.log('--- FRONTEND LOGIN SUBMIT ---');
+      console.log('Payload:', data);
       setIsLoading(true);
-      const userData = await login(data.email, data.password);
+      const userData = await login(data.identifier, data.password);
+      console.log('Login Response UserData:', userData);
       
+      if (userData.role?.toLowerCase() === 'customer' && userData.isFirstLogin) {
+        console.log('Redirecting to Change Password');
+        navigate('/customer/change-password', { replace: true });
+        return;
+      }
+      
+      console.log('Redirecting to standard dashboard for role:', userData.role);
       if (userData.role?.toLowerCase() === 'admin') {
         navigate('/admin/dashboard', { replace: true });
+      } else if (userData.role?.toLowerCase() === 'chef') {
+        navigate('/chef/dashboard', { replace: true });
+      } else if (userData.role?.toLowerCase() === 'customer') {
+        navigate('/customer/dashboard', { replace: true });
       } else {
         navigate('/staff/dashboard', { replace: true });
       }
     } catch (error) {
-      // Error toast is handled globally in api.js interceptor, but we can do local state if needed
-      console.error(error);
+      console.error('FRONTEND LOGIN ERROR:', error.response?.data || error);
     } finally {
       setIsLoading(false);
     }
@@ -74,14 +99,14 @@ const Login = () => {
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-secondary mb-2">Email Address</label>
+              <label className="block text-sm font-semibold text-secondary mb-2">Email or Mobile Number</label>
               <input
-                type="email"
-                {...register('email')}
-                placeholder="admin@canteen.com"
-                className={`w-full px-5 py-3 border ${errors.email ? 'border-red-500' : 'border-border'} rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all bg-surface bg-opacity-20`}
+                type="text"
+                {...register('identifier')}
+                placeholder="Enter Email or Mobile Number"
+                className={`w-full px-5 py-3 border ${errors.identifier ? 'border-red-500' : 'border-border'} rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all bg-surface bg-opacity-20`}
               />
-              {errors.email && <p className="text-red-500 text-xs mt-2 font-medium">{errors.email.message}</p>}
+              {errors.identifier && <p className="text-red-500 text-xs mt-2 font-medium">{errors.identifier.message}</p>}
             </div>
 
             <div>
@@ -109,9 +134,13 @@ const Login = () => {
                 <input type="checkbox" className="w-4 h-4 rounded border-border text-primary focus:ring-primary" />
                 <span className="text-sm text-textLight font-medium">Remember me</span>
               </label>
-              <a href="#" className="text-sm font-bold text-primary hover:text-orangeDark transition-colors">
+              <button
+                type="button"
+                onClick={() => toast('Please contact your administrator to reset your password.', { icon: 'ℹ️' })}
+                className="text-sm font-bold text-primary hover:text-orangeDark transition-colors"
+              >
                 Forgot Password?
-              </a>
+              </button>
             </div>
 
             <button
@@ -130,11 +159,7 @@ const Login = () => {
             </button>
           </form>
 
-          <div className="mt-8 text-center">
-            <p className="text-sm text-textLight">
-              Default Admin: <span className="font-bold text-secondary">admin@canteen.com</span> / <span className="font-bold text-secondary">admin123</span>
-            </p>
-          </div>
+
         </div>
       </div>
     </div>

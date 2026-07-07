@@ -34,17 +34,52 @@ const Order = sequelize.define('Order', {
     defaultValue: 0,
   },
   status: {
-    type: DataTypes.ENUM(
-      ORDER_STATUS.PENDING,
-      ORDER_STATUS.CONFIRMED,
-      ORDER_STATUS.COMPLETED,
-      ORDER_STATUS.CANCELLED
-    ),
-    defaultValue: ORDER_STATUS.CONFIRMED,
+    type: DataTypes.STRING,
+    defaultValue: ORDER_STATUS.PENDING,
   },
   createdBy: {
     type: DataTypes.UUID,
     allowNull: false,
+  },
+  assignedChefId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+  },
+  priority: {
+    type: DataTypes.STRING,
+    defaultValue: 'Normal',
+  },
+  orderType: {
+    type: DataTypes.STRING,
+    defaultValue: 'Dine In',
+  },
+  paymentStatus: {
+    type: DataTypes.STRING,
+    defaultValue: 'Pending',
+  },
+  customerName: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  customerMobile: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  startTime: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  estimatedDeliveryTime: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  delayedTime: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  },
+  isPaused: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
   }
 }, {
   timestamps: true,

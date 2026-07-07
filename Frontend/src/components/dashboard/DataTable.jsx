@@ -28,7 +28,7 @@ const DataTable = ({ title, columns, data, emptyMessage = "No data available" })
               </tr>
             ) : (
               data.map((row, rowIndex) => (
-                <tr key={rowIndex} className="hover:bg-gray-50 transition-colors">
+                <tr key={rowIndex} className="hover:bg-gray-50/80 transition-all duration-200 hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:relative hover:z-10 group">
                   {columns.map((col, colIndex) => (
                     <td key={colIndex} className="px-6 py-4 text-sm text-secondary whitespace-nowrap">
                       {col.render ? col.render(row) : row[col.accessor]}

@@ -10,10 +10,34 @@ import Order from '../modules/order/order.model.js';
 import OrderItem from '../modules/order/orderItem.model.js';
 import Payment from '../modules/payment/payment.model.js';
 import Notification from '../modules/notification/notification.model.js';
+import Chef from '../modules/chef/chef.model.js';
+import Customer from '../modules/customer/customer.model.js';
+import Cart from '../modules/cart/cart.model.js';
+import CartItem from '../modules/cart/cartItem.model.js';
+import KitchenAlert from '../modules/kitchen/kitchenAlert.model.js';
 
 const initModels = (sequelize) => {
   // TODO: Import models here and initialize them
   // Auth models are initialized when they are imported
+
+  User.hasOne(Chef, { foreignKey: 'userId', as: 'chefProfile' });
+  Chef.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
+  User.hasOne(Customer, { foreignKey: 'userId', as: 'customerProfile' });
+  Customer.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+
+  // Cart Associations
+  Customer.hasOne(Cart, { foreignKey: 'customerId', as: 'cart' });
+  Cart.belongsTo(Customer, { foreignKey: 'customerId', as: 'customer' });
+
+  Cart.hasMany(CartItem, { foreignKey: 'cartId', as: 'items' });
+  CartItem.belongsTo(Cart, { foreignKey: 'cartId', as: 'cart' });
+
+  Product.hasMany(CartItem, { foreignKey: 'productId', as: 'cartItems' });
+  CartItem.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
+
+  Combo.hasMany(CartItem, { foreignKey: 'comboId', as: 'comboCartItems' });
+  CartItem.belongsTo(Combo, { foreignKey: 'comboId', as: 'combo' });
 
   // TODO: Define associations here
   User.hasMany(Category, { foreignKey: 'createdBy', as: 'createdCategories' });
@@ -50,6 +74,10 @@ const initModels = (sequelize) => {
   Combo.belongsToMany(Product, { through: ComboProduct, foreignKey: 'comboId', as: 'products' });
   Product.belongsToMany(Combo, { through: ComboProduct, foreignKey: 'productId', as: 'combos' });
 
+  // Combo and Category
+  Category.hasMany(Combo, { foreignKey: 'categoryId', as: 'combos' });
+  Combo.belongsTo(Category, { foreignKey: 'categoryId', as: 'category' });
+
   User.hasMany(Combo, { foreignKey: 'createdBy', as: 'createdCombos' });
   Combo.belongsTo(User, { foreignKey: 'createdBy', as: 'comboCreator' });
 
@@ -80,6 +108,13 @@ const initModels = (sequelize) => {
   User.hasMany(Payment, { foreignKey: 'processedBy', as: 'processedPayments' });
   Payment.belongsTo(User, { foreignKey: 'processedBy', as: 'paymentProcessor' });
 
+  // Kitchen Alert Associations
+  Product.hasMany(KitchenAlert, { foreignKey: 'productId', as: 'kitchenAlerts' });
+  KitchenAlert.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
+
+  Chef.hasMany(KitchenAlert, { foreignKey: 'chefId', as: 'kitchenAlerts' });
+  KitchenAlert.belongsTo(Chef, { foreignKey: 'chefId', as: 'chef' });
+
   return {
     User,
     Category,
@@ -92,7 +127,12 @@ const initModels = (sequelize) => {
     Order,
     OrderItem,
     Payment,
-    Notification
+    Notification,
+    Chef,
+    Customer,
+    Cart,
+    CartItem,
+    KitchenAlert
   };
 };
 

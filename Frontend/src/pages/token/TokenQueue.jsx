@@ -1,15 +1,21 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tokenService } from '../../services/token.service';
+import { comboService } from '../../services/comboService';
 import toast from 'react-hot-toast';
 
 const TokenQueue = () => {
   const queryClient = useQueryClient();
   
-  const { data: allTokens = [], isLoading } = useQuery({
+  const { data: allTokens = [], isLoading: tokensLoading } = useQuery({
     queryKey: ['dailyTokens'],
     queryFn: tokenService.getDailyTokens,
     refetchInterval: 10000 // auto-refresh every 10 seconds
+  });
+
+  const { data: combos = [], isLoading: combosLoading } = useQuery({
+    queryKey: ['combos'],
+    queryFn: comboService.getAllCombos
   });
 
   const updateMutation = useMutation({
@@ -66,6 +72,29 @@ const TokenQueue = () => {
                 )}
               </div>
               
+              {/* Items List for Kitchen */}
+              <div className="py-1 border-b border-border/50 max-h-32 overflow-y-auto custom-scrollbar">
+                {t.order?.items?.map(i => {
+                  const comboDetails = i.comboId ? combos.find(c => c.id === i.comboId) : null;
+                  return (
+                    <div key={i.id} className="mb-2 last:mb-0">
+                      <div className="flex items-start text-secondary text-sm">
+                        <span className="font-bold mr-2 text-primary">{i.quantity}x</span> 
+                        <span className="font-medium leading-tight">
+                          {i.product?.productName || i.combo?.comboName}
+                        </span>
+                        {i.comboId && <span className="bg-primary/20 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded ml-2 whitespace-nowrap h-min mt-0.5">COMBO</span>}
+                      </div>
+                      {comboDetails && comboDetails.products && (
+                        <div className="text-[11px] text-textLight ml-6 mt-0.5">
+                          <span className="font-semibold">Includes:</span> {comboDetails.products.map(p => p.productName).join(' + ')}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-2 mt-1">
                 {t.status === 'Waiting' && (
@@ -91,7 +120,7 @@ const TokenQueue = () => {
     </div>
   );
 
-  if (isLoading) return <div className="flex justify-center p-10"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div></div>;
+  if (tokensLoading || combosLoading) return <div className="flex justify-center p-10"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div></div>;
 
   return (
     <div className="space-y-6">

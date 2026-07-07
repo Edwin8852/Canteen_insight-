@@ -13,6 +13,7 @@ const router = Router();
 router.use(protect);
 
 router.get('/', productController.getAllProducts);
+router.get('/stats', productController.getProductStats);
 router.get('/:id', productController.getProductById);
 
 // Restrict modify operations to Admin

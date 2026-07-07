@@ -20,12 +20,21 @@ const User = sequelize.define('User', {
       isEmail: true,
     },
   },
+  phone: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    unique: true,
+  },
   password: {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  isFirstLogin: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
+  },
   role: {
-    type: DataTypes.ENUM(ROLES.ADMIN, ROLES.STAFF),
+    type: DataTypes.ENUM(ROLES.ADMIN, ROLES.STAFF, ROLES.CHEF, ROLES.CUSTOMER),
     defaultValue: ROLES.STAFF,
   },
   isActive: {

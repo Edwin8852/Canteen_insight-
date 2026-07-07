@@ -30,6 +30,10 @@ const OrderItem = sequelize.define('OrderItem', {
   totalPrice: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: false,
+  },
+  specialInstructions: {
+    type: DataTypes.STRING,
+    allowNull: true,
   }
 }, {
   timestamps: true,

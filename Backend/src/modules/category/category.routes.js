@@ -13,6 +13,7 @@ const router = Router();
 router.use(protect);
 
 router.get('/', categoryController.getAllCategories);
+router.get('/stats', categoryController.getStats);
 router.get('/:id', categoryController.getCategoryById);
 
 // Restrict modify operations to Admin

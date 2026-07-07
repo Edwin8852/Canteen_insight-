@@ -1,17 +1,26 @@
 import Notification from './notification.model.js';
+import { Op } from 'sequelize';
 
 class NotificationService {
   async createNotification(data) {
     return await Notification.create(data);
   }
 
-  async getUnreadNotifications(role) {
-    // Basic implementation: fetch all unread for the given role or 'All'
+  async getAllNotifications(role) {
+    const whereClause = role ? { targetRole: { [Op.or]: [role, 'All'] } } : {};
     return await Notification.findAll({
-      where: {
-        isRead: false
-        // Ideally we'd use Op.or to check targetRole === role || targetRole === 'All'
-      },
+      where: whereClause,
+      order: [['createdAt', 'DESC']]
+    });
+  }
+
+  async getUnreadNotifications(role) {
+    const whereClause = {
+      isRead: false,
+      ...(role && { targetRole: { [Op.or]: [role, 'All'] } })
+    };
+    return await Notification.findAll({
+      where: whereClause,
       order: [['createdAt', 'DESC']]
     });
   }
@@ -19,9 +28,30 @@ class NotificationService {
   async markAsRead(id) {
     const notification = await Notification.findByPk(id);
     if (notification) {
-      await notification.update({ isRead: true });
+      await notification.update({ 
+        isRead: true,
+        readAt: new Date()
+      });
+      return notification;
     }
+    return null;
+  }
+
+  async markAllAsRead() {
+    await Notification.update(
+      { isRead: true, readAt: new Date() },
+      { where: { isRead: false } }
+    );
     return true;
+  }
+
+  async deleteNotification(id) {
+    const notification = await Notification.findByPk(id);
+    if (notification) {
+      await notification.destroy();
+      return true;
+    }
+    return false;
   }
 }
 

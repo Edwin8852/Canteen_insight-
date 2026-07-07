@@ -5,6 +5,11 @@ export const productService = {
     const response = await api.get('/products');
     return response.data.data;
   },
+
+  getStats: async () => {
+    const response = await api.get('/products/stats');
+    return response.data.data;
+  },
   
   getById: async (id) => {
     const response = await api.get(`/products/${id}`);

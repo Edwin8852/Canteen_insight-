@@ -5,6 +5,11 @@ export const categoryService = {
     const response = await api.get('/categories');
     return response.data.data;
   },
+
+  getStats: async () => {
+    const response = await api.get('/categories/stats');
+    return response.data.data;
+  },
   
   getById: async (id) => {
     const response = await api.get(`/categories/${id}`);

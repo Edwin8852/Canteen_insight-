@@ -8,7 +8,11 @@ export const TOKEN_STATUS = {
 
 export const ORDER_STATUS = {
   PENDING: 'Pending',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
   CONFIRMED: 'Confirmed',
+  PREPARING: 'Preparing',
+  READY: 'Ready',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled'
 };

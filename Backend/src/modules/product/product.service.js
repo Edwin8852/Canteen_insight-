@@ -44,6 +44,27 @@ class ProductService {
     });
   }
 
+  async getStats() {
+    const totalProducts = await Product.count();
+    const activeProducts = await Product.count({ where: { status: 'Active' } });
+    const inactiveProducts = await Product.count({ where: { status: 'Inactive' } });
+    
+    // Using simple iteration or sequelize literal to find low stock. 
+    // Wait, the minimumStock column is compared with availableQuantity.
+    // Using a direct string query for the condition:
+    const { sequelize } = await import('../../config/db.js');
+    const lowStockProducts = await Product.count({
+      where: sequelize.where(sequelize.col('availableQuantity'), '<=', sequelize.col('minimumStock'))
+    });
+
+    return {
+      totalProducts,
+      activeProducts,
+      inactiveProducts,
+      lowStockProducts
+    };
+  }
+
   async getProductById(id) {
     const product = await Product.findByPk(id, {
       include: [

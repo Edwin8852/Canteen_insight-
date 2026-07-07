@@ -36,13 +36,21 @@ const Product = sequelize.define('Product', {
     type: DataTypes.INTEGER,
     defaultValue: 0,
   },
+  preparedQuantity: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  },
+  soldQuantity: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  },
+  lastPreparedTime: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
   unit: {
     type: DataTypes.STRING, // e.g., 'pcs', 'kg', 'ltr', 'plate'
     allowNull: false,
-  },
-  image: {
-    type: DataTypes.STRING,
-    allowNull: true,
   },
   barcode: {
     type: DataTypes.STRING,

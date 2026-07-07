@@ -4,7 +4,7 @@ import { successResponse } from '../../shared/utils/response.js';
 class AuthController {
   register = async (req, res, next) => {
     try {
-      const { user, token } = await authService.register(req.body);
+      const { user, token } = await authService.register(req.body, req.user);
       successResponse(res, 201, 'User registered successfully', { user, token });
     } catch (error) {
       next(error);
@@ -13,8 +13,8 @@ class AuthController {
 
   login = async (req, res, next) => {
     try {
-      const { email, password } = req.body;
-      const { user, token } = await authService.login(email, password);
+      const { identifier, password } = req.body;
+      const { user, token } = await authService.login(identifier, password);
       successResponse(res, 200, 'Login successful', { user, token });
     } catch (error) {
       next(error);
@@ -35,6 +35,27 @@ class AuthController {
     try {
       // req.user is set by auth middleware
       successResponse(res, 200, 'User profile fetched', { user: req.user });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getAllUsers = async (req, res, next) => {
+    try {
+      const users = await authService.getAllUsers();
+      successResponse(res, 200, 'Users retrieved successfully', { users });
+    } catch (error) {
+      next(error);
+    }
+  };
+  changePassword = async (req, res, next) => {
+    try {
+      const { newPassword } = req.body;
+      if (!newPassword) {
+        return res.status(400).json({ success: false, message: 'New password is required' });
+      }
+      await authService.changePassword(req.user.id, newPassword);
+      successResponse(res, 200, 'Password changed successfully', null);
     } catch (error) {
       next(error);
     }

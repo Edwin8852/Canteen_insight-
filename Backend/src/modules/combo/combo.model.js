@@ -12,20 +12,36 @@ const Combo = sequelize.define('Combo', {
     allowNull: false,
     unique: true,
   },
+  description: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  categoryId: {
+    type: DataTypes.UUID,
+    allowNull: true, // Making it true initially in case of existing records
+  },
   image: {
     type: DataTypes.STRING,
     allowNull: true,
   },
-  comboPrice: {
+  price: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: false,
   },
-  offerStartDate: {
-    type: DataTypes.DATEONLY,
+  originalPrice: {
+    type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
   },
-  offerEndDate: {
-    type: DataTypes.DATEONLY,
+  discount: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+  },
+  availableQuantity: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  preparationTime: {
+    type: DataTypes.INTEGER,
     allowNull: true,
   },
   status: {

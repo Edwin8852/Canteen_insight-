@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import DataTable from '../../components/dashboard/DataTable';
 import { dashboardService } from '../../services/dashboard.service';
 import { Eye } from 'lucide-react';
+import OrderDetailsModal from '../../components/modals/OrderDetailsModal';
 
 const OrderList = () => {
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['allOrders'],
     queryFn: dashboardService.getRecentOrders // Reusing dashboard service for mock
@@ -26,8 +28,11 @@ const OrderList = () => {
     },
     { 
       header: 'Actions', 
-      render: () => (
-        <button className="text-primary hover:text-orangeDark transition-colors">
+      render: (row) => (
+        <button 
+          onClick={() => setSelectedOrderId(row.id)}
+          className="text-primary hover:text-orangeDark transition-colors"
+        >
           <Eye size={18} />
         </button>
       )
@@ -48,6 +53,13 @@ const OrderList = () => {
         data={orders} 
         emptyMessage="No orders found."
       />
+
+      {selectedOrderId && (
+        <OrderDetailsModal 
+          orderId={selectedOrderId} 
+          onClose={() => setSelectedOrderId(null)} 
+        />
+      )}
     </div>
   );
 };

@@ -32,6 +32,15 @@ class ProductController {
     }
   };
 
+  getProductStats = async (req, res, next) => {
+    try {
+      const stats = await productService.getStats();
+      successResponse(res, 200, 'Product statistics retrieved successfully', stats);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   getProductById = async (req, res, next) => {
     try {
       const product = await productService.getProductById(req.params.id);

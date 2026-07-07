@@ -20,10 +20,7 @@ const Category = sequelize.define('Category', {
     type: DataTypes.TEXT,
     allowNull: true,
   },
-  image: {
-    type: DataTypes.STRING, // URL or file path
-    allowNull: true,
-  },
+
   status: {
     type: DataTypes.ENUM('Active', 'Inactive'),
     defaultValue: 'Active',

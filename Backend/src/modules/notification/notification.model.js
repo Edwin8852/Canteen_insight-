@@ -16,12 +16,24 @@ const Notification = sequelize.define('Notification', {
     allowNull: false,
   },
   type: {
-    type: DataTypes.ENUM('LowStock', 'NewOrder', 'System'),
+    type: DataTypes.STRING,
     defaultValue: 'System',
+  },
+  relatedId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+  },
+  relatedModule: {
+    type: DataTypes.STRING,
+    allowNull: true,
   },
   isRead: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
+  },
+  readAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
   },
   targetRole: {
     type: DataTypes.STRING, // e.g., 'Admin', 'Staff' or 'All'

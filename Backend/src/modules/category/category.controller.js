@@ -23,6 +23,15 @@ class CategoryController {
     }
   };
 
+  getStats = async (req, res, next) => {
+    try {
+      const stats = await categoryService.getStats();
+      successResponse(res, 200, 'Category stats retrieved successfully', stats);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   getCategoryById = async (req, res, next) => {
     try {
       const category = await categoryService.getCategoryById(req.params.id);

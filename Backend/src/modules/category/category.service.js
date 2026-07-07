@@ -1,5 +1,7 @@
 import Category from './category.model.js';
+import Product from '../product/product.model.js';
 import { AppError } from '../../shared/middlewares/error.middleware.js';
+import { sequelize } from '../../config/db.js';
 
 class CategoryService {
   async createCategory(data, userId) {
@@ -18,9 +20,37 @@ class CategoryService {
   }
 
   async getAllCategories() {
-    return await Category.findAll({
-      order: [['createdAt', 'DESC']]
+    const categories = await Category.findAll({
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: Product,
+          as: 'products',
+          attributes: []
+        }
+      ],
+      attributes: {
+        include: [
+          [sequelize.fn('COUNT', sequelize.col('products.id')), 'productsCount']
+        ]
+      },
+      group: ['Category.id']
     });
+    return categories;
+  }
+
+  async getStats() {
+    const totalCategories = await Category.count();
+    const activeCategories = await Category.count({ where: { status: 'Active' } });
+    const inactiveCategories = await Category.count({ where: { status: 'Inactive' } });
+    const totalProducts = await Product.count();
+
+    return {
+      totalCategories,
+      activeCategories,
+      inactiveCategories,
+      totalProducts
+    };
   }
 
   async getCategoryById(id) {
